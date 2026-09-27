@@ -4,13 +4,21 @@ from atomforge_core.env.factory import (
     environment_factory_from_callable,
 )
 
-requirements = ("ase", "sevenn", "torch")
+tested_requirements = ("sevenn==0.13.0", "torch==2.14.0", "ase==3.29.0")
+latest_requirements = ("sevenn>=0.13.0", "torch>=2.14.0", "ase>=3.29.0")
+environment_profiles = {
+    "tested": EnvironmentSpec(
+        name="sevennet", python="==3.12.*", requirements=tested_requirements
+    ),
+    "latest": EnvironmentSpec(
+        name="sevennet", python=">=3.12", requirements=latest_requirements
+    ),
+}
 
 SevenNetEnvironmentFactory = environment_factory_from_callable(
-    lambda spec: EnvironmentSpec(
-        name=spec.kind,
-        python=">=3.12",
-        requirements=requirements,
+    lambda spec: environment_profiles[spec.environment_profile],
+    DependencySummary(
+        possible_requirements=tested_requirements + latest_requirements,
+        possible_python=("==3.12.*", ">=3.12"),
     ),
-    DependencySummary(base_requirements=requirements, python=">=3.12"),
 )

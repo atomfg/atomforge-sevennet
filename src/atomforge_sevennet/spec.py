@@ -34,6 +34,7 @@ _MF_OMPA_MODALS = frozenset({"mpa", "omat24"})
 
 
 class SevenNet(ModelSpec):
+    environment_profile: Literal["tested", "latest"] = "tested"
     kind: Literal["sevennet"] = model_kind
     model: SevenNetPretrainedModel = Field(
         default="7net-0",
