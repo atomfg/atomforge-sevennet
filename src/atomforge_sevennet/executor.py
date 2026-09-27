@@ -43,9 +43,21 @@ class SevenNetExecutor(ModelExecutor[SevenNet]):
         if Property.STRESS in properties:
             stress_voigt = atoms.get_stress()
             stress = [
-                [float(stress_voigt[0]), float(stress_voigt[5]), float(stress_voigt[4])],
-                [float(stress_voigt[5]), float(stress_voigt[1]), float(stress_voigt[3])],
-                [float(stress_voigt[4]), float(stress_voigt[3]), float(stress_voigt[2])],
+                [
+                    float(stress_voigt[0]),
+                    float(stress_voigt[5]),
+                    float(stress_voigt[4]),
+                ],
+                [
+                    float(stress_voigt[5]),
+                    float(stress_voigt[1]),
+                    float(stress_voigt[3]),
+                ],
+                [
+                    float(stress_voigt[4]),
+                    float(stress_voigt[3]),
+                    float(stress_voigt[2]),
+                ],
             ]
 
         return ModelResult(energy=energy, forces=forces, stress=stress)
