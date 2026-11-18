@@ -1,5 +1,4 @@
 from pathlib import Path
-import sys
 
 from atomforge_core.resources.resource_models import ExecutionResources
 from atomforge_testing import structures
@@ -7,21 +6,14 @@ from atomforge_testing import (
     ModelEnvironmentContract,
     ModelEnvironmentResolutionContract,
     ModelManifestCase,
-    ModelManifestContract,
-    ModelManifestSymbolContract,
-    ModelRegistryContract,
+    ModelPluginContract,
     ModelSinglePointRuntimeContract,
-    ModelSpecContract,
 )
 
-PLUGIN_SRC = Path(__file__).resolve().parents[1] / "src"
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 
-if str(PLUGIN_SRC) not in sys.path:
-    sys.path.insert(0, str(PLUGIN_SRC))
-
-from atomforge_sevennet.manifest import sevennet_manifest  # noqa: E402
-from atomforge_sevennet.spec import SevenNet  # noqa: E402
+from atomforge_sevennet.manifest import sevennet_manifest
+from atomforge_sevennet.spec import SevenNet
 
 RUNTIME_RESOURCES = ExecutionResources(accelerator="cpu", precision="f32")
 
@@ -30,15 +22,7 @@ def sevennet_spec_factory(model_cls):
     return model_cls(model="7net-0", modal=None)
 
 
-class TestSevenNetManifest(
-    ModelManifestContract,
-    ModelManifestSymbolContract,
-    ModelSpecContract,
-    ModelRegistryContract,
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
-    ModelSinglePointRuntimeContract,
-):
+class TestSevenNetManifest(ModelPluginContract):
     manifest_case = ModelManifestCase(
         manifest=sevennet_manifest,
         entry_point_name="sevennet",
