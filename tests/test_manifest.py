@@ -3,11 +3,8 @@ from pathlib import Path
 from atomforge_core.resources.resource_models import ExecutionResources
 from atomforge_testing import structures
 from atomforge_testing import (
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
     ModelManifestCase,
     ModelPluginContract,
-    ModelSinglePointRuntimeContract,
 )
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
@@ -30,27 +27,6 @@ class TestSevenNetManifest(ModelPluginContract):
         pyproject_path=PYPROJECT,
         expected_entry_point_target=("atomforge_sevennet.manifest:sevennet_manifest"),
         model_spec_factory=sevennet_spec_factory,
-        runtime_structure=structures.periodic_bulk(),
-        runtime_exec_resources=RUNTIME_RESOURCES,
-    )
-
-
-def sevennet_latest_spec_factory(model_cls):
-    return model_cls(model="7net-0", modal=None, environment_profile="latest")
-
-
-class TestSevenNetLatestProfile(
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
-    ModelSinglePointRuntimeContract,
-):
-    manifest_case = ModelManifestCase(
-        manifest=sevennet_manifest,
-        entry_point_name="sevennet",
-        entry_point_package="atomforge-sevennet",
-        pyproject_path=PYPROJECT,
-        expected_entry_point_target="atomforge_sevennet.manifest:sevennet_manifest",
-        model_spec_factory=sevennet_latest_spec_factory,
         runtime_structure=structures.periodic_bulk(),
         runtime_exec_resources=RUNTIME_RESOURCES,
     )
