@@ -27,6 +27,8 @@ class SevenNetExecutor(ModelExecutor[SevenNet]):
     def compute(
         self, structure: StructureData, properties: frozenset[Property]
     ) -> ModelResult:
+        import numpy as np
+
         atoms = self.convert_structure(structure)
         atoms.calc = self._calc
 
@@ -37,27 +39,20 @@ class SevenNetExecutor(ModelExecutor[SevenNet]):
         if Property.ENERGY in properties:
             energy = float(atoms.get_potential_energy())
 
+        # ModelResult holds float64 arrays; np.array copies, so the result
+        # owns its memory.
         if Property.FORCES in properties:
-            forces = atoms.get_forces().tolist()
+            forces = np.array(atoms.get_forces(), dtype=np.float64)
 
         if Property.STRESS in properties:
-            stress_voigt = atoms.get_stress()
-            stress = [
+            s = atoms.get_stress()
+            stress = np.array(
                 [
-                    float(stress_voigt[0]),
-                    float(stress_voigt[5]),
-                    float(stress_voigt[4]),
+                    [s[0], s[5], s[4]],
+                    [s[5], s[1], s[3]],
+                    [s[4], s[3], s[2]],
                 ],
-                [
-                    float(stress_voigt[5]),
-                    float(stress_voigt[1]),
-                    float(stress_voigt[3]),
-                ],
-                [
-                    float(stress_voigt[4]),
-                    float(stress_voigt[3]),
-                    float(stress_voigt[2]),
-                ],
-            ]
+                dtype=np.float64,
+            )
 
         return ModelResult(energy=energy, forces=forces, stress=stress)
