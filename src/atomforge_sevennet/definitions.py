@@ -9,8 +9,8 @@ SevenNetSupportedProperties = frozenset(
 )
 
 SevenNetResourceCapabilities = ResourceCapabilities(
-    accelerator=["cpu", "gpu"],
-    precision=["f32"],
+    accelerator=["cpu", "cuda"],
+    precision={"cpu": ["f32"], "cuda": ["f32"]},
 )
 
 SevenNetMetadata = ModelMetadata(
