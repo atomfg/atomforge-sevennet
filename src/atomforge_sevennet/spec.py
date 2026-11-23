@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from atomforge_core.model.spec import ModelSpec
+from atomforge_core.model.spec import ModelSpec, Variant
 from pydantic import Field, model_validator
 
 from atomforge_sevennet.definitions import model_kind
@@ -36,11 +36,11 @@ _MF_OMPA_MODALS = frozenset({"mpa", "omat24"})
 class SevenNet(ModelSpec):
     environment_profile: Literal["tested", "latest"] = "tested"
     kind: Literal["sevennet"] = model_kind
-    model: SevenNetPretrainedModel = Field(
+    model: Annotated[SevenNetPretrainedModel, Variant] = Field(
         default="7net-0",
         description="SevenNet pretrained model keyword.",
     )
-    modal: SevenNetModal | None = Field(
+    modal: Annotated[SevenNetModal | None, Variant] = Field(
         default=None,
         description="SevenNet task/fidelity for multi-modal pretrained models.",
     )
