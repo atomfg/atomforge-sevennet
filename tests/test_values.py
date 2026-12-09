@@ -27,9 +27,12 @@ VALUES = json.loads((Path(__file__).parent / "sevennet_values.json").read_text()
 RECORDED = VALUES["checkpoints"]
 
 # Same checkpoint, same float32 model: what remains is summation order
-# between runs and machines.
+# between runs and machines. Energies also get a relative tolerance: the
+# omol25 heads' absolute energies reach -5e5 eV, where one float32 step is
+# 0.06 eV (x86 CI differed from the arm64 recording by one such step).
 TOLERANCES = {
     "energy_per_atom": 1e-5,
+    "energy_relative": 1e-6,
     "forces": 1e-4,
     "stress": 1e-6,
     "sum_relative": 1e-6,
@@ -118,9 +121,9 @@ def voigt(stress) -> list[float]:
 
 def assert_close(result, expected):
     n_atoms = len(result.forces)
-    assert (
-        abs(result.energy - expected["energy"]) / n_atoms
-        <= (TOLERANCES["energy_per_atom"])
+    assert abs(result.energy - expected["energy"]) <= max(
+        TOLERANCES["energy_per_atom"] * n_atoms,
+        TOLERANCES["energy_relative"] * abs(expected["energy"]),
     )
     np.testing.assert_allclose(
         result.forces, expected["forces"], rtol=0, atol=TOLERANCES["forces"]
@@ -128,7 +131,7 @@ def assert_close(result, expected):
     np.testing.assert_allclose(
         result.energies,
         expected["energies"],
-        rtol=0,
+        rtol=TOLERANCES["energy_relative"],
         atol=TOLERANCES["energy_per_atom"],
     )
     scale = sum(abs(e) for e in result.energies)
