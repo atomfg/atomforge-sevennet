@@ -14,4 +14,5 @@ sevennet_manifest = ModelManifest(
     ),
     distribution=["atomforge-sevennet"],
     probe="atomforge_runtime.probes.torch_probe:torch_probe",
+    variant_info="atomforge_sevennet.definitions:sevennet_variant_info",
 )

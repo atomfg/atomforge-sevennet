@@ -1,10 +1,10 @@
 from pathlib import Path
 
 from atomforge_core.resources.resource_models import ExecutionResources
-from atomforge_testing import structures
 from atomforge_testing import (
     ModelManifestCase,
     ModelPluginContract,
+    structures,
 )
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
@@ -42,7 +42,7 @@ def test_sevennet_profile_constraints():
     assert frozenset(tested.requirements) == frozenset(
         ("sevenn==0.13.0", "torch==2.14.0", "ase==3.29.0")
     )
-    assert latest.python == ">=3.12"
+    assert latest.python == "<3.15,>=3.12"
     assert frozenset(latest.requirements) == frozenset(
         ("sevenn>=0.13.0", "torch>=2.14.0", "ase>=3.29.0")
     )

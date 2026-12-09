@@ -1,12 +1,14 @@
 [project]
 name = "atomforge-sevennet"
 version = "0.1.0"
-description = "AtomForge plugin for SevenNet pretrained interatomic potentials"
+description = "atomforge model plugin for the SevenNet pretrained interatomic potentials."
 readme = "README.md"
-authors = [
-    { name = "Mads-Peter", email = "machri@phys.au.dk" }
-]
-requires-python = ">=3.12"
+authors = [{ name = "the atomforge developers" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# Installed beside atomforge on the host and in the worker environment
+# (Python 3.12 to 3.14, environment.py): allow every Python atomforge supports.
+requires-python = ">=3.11"
 dependencies = [
     "atomforge-core>=0.2,<0.3",
 ]
@@ -17,6 +19,10 @@ dev = [
     "pytest>=9.0.3",
 ]
 
+[project.urls]
+Documentation = "https://atomfg.github.io/atomforge/"
+Source = "https://github.com/atomfg/atomforge-sevennet"
+
 [project.entry-points.'atomforge.model']
 sevennet = "atomforge_sevennet.manifest:sevennet_manifest"
 
@@ -24,7 +30,15 @@ sevennet = "atomforge_sevennet.manifest:sevennet_manifest"
 requires = ["uv_build>=0.11.7,<0.12.0"]
 build-backend = "uv_build"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Fail on deprecation warnings, so that use of a deprecated atomforge API shows up
+# while the old API still works.
+filterwarnings = ["error::DeprecationWarning"]
+
 [tool.uv.sources]
 atomforge_core = { path="../../atomforge/packages/atomforge-core", editable=true }
-atomforge-builtins = { path="../../atomforge/packages/atomforge-builtins", editable=true }
+atomforge_builtins = { path="../../atomforge/packages/atomforge-builtins", editable=true }
+atomfg = { path="../../atomforge", editable=true }
+atomforge_runtime = { path="../../atomforge/packages/atomforge-runtime", editable=true }
 atomforge_testing = { path="../../atomforge/packages/atomforge-testing", editable=true }
