@@ -4,6 +4,7 @@ from atomforge_core.property import Property
 from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
 
+from atomforge_sevennet.checkpoints import checkpoint_path
 from atomforge_sevennet.resource_resolution import get_device
 from atomforge_sevennet.spec import SevenNet
 
@@ -13,8 +14,11 @@ class SevenNetExecutor(ModelExecutor[SevenNet]):
         super().__init__(spec, resolved_resources)
         from sevenn.calculator import SevenNetCalculator
 
+        # The pinned checkpoint file, checked against its sha256, rather than
+        # sevenn's name for it: under the latest profile a newer sevenn could
+        # map the name to another file.
         self._calc = SevenNetCalculator(
-            model=spec.model,
+            model=str(checkpoint_path(spec.model)),
             modal=spec.modal,
             device=get_device(resolved_resources),
         )
@@ -29,30 +33,29 @@ class SevenNetExecutor(ModelExecutor[SevenNet]):
     ) -> ModelResult:
         import numpy as np
 
+        # sevenn divides the virial by the cell volume whatever the boundary
+        # conditions, so a molecule or slab gets a stress that means nothing.
+        if Property.STRESS in properties and not all(structure.pbc):
+            raise ValueError(
+                "stress needs a structure periodic in all three directions"
+            )
+
         atoms = self.convert_structure(structure)
         atoms.calc = self._calc
 
-        energy = None
-        forces = None
-        stress = None
-
+        # SevenNetCalculator computes everything in one pass and caches it for
+        # the atoms. ModelResult holds float64 arrays whatever dtype the model
+        # ran in (float32); np.array copies, so the result owns its memory.
+        energy = forces = stress = energies = None
         if Property.ENERGY in properties:
             energy = float(atoms.get_potential_energy())
-
-        # ModelResult holds float64 arrays; np.array copies, so the result
-        # owns its memory.
         if Property.FORCES in properties:
             forces = np.array(atoms.get_forces(), dtype=np.float64)
-
+        if Property.ENERGIES in properties:
+            energies = np.array(atoms.get_potential_energies(), dtype=np.float64)
         if Property.STRESS in properties:
-            s = atoms.get_stress()
-            stress = np.array(
-                [
-                    [s[0], s[5], s[4]],
-                    [s[5], s[1], s[3]],
-                    [s[4], s[3], s[2]],
-                ],
-                dtype=np.float64,
-            )
+            stress = np.array(atoms.get_stress(voigt=False), dtype=np.float64)
 
-        return ModelResult(energy=energy, forces=forces, stress=stress)
+        return ModelResult(
+            energy=energy, forces=forces, stress=stress, energies=energies
+        )

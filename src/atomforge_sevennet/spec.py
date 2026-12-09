@@ -3,16 +3,21 @@ from typing import Annotated, Literal
 from atomforge_core.model.spec import ModelSpec, Variant
 from pydantic import Field, model_validator
 
-from atomforge_sevennet.definitions import model_kind
+from atomforge_sevennet.definitions import CHECKPOINTS, model_kind
 
 SevenNetPretrainedModel = Literal[
     "7net-omni",
+    "7net-omni-i8",
+    "7net-omni-i12",
     "7net-mf-ompa",
+    "7net-mf-0",
     "7net-omat",
     "7net-l3i5",
     "7net-0",
+    "7net-0_22may2024",
 ]
 
+# Every modal of the multi-modal models, as sevenn names them.
 SevenNetModal = Literal[
     "mpa",
     "omat24",
@@ -27,10 +32,9 @@ SevenNetModal = Literal[
     "spice",
     "qcml",
     "pet_mad",
+    "PBE",
+    "R2SCAN",
 ]
-
-_MULTI_MODAL_MODELS = frozenset({"7net-omni", "7net-mf-ompa"})
-_MF_OMPA_MODALS = frozenset({"mpa", "omat24"})
 
 
 class SevenNet(ModelSpec):
@@ -38,22 +42,28 @@ class SevenNet(ModelSpec):
     kind: Literal["sevennet"] = model_kind
     model: Annotated[SevenNetPretrainedModel, Variant] = Field(
         default="7net-0",
-        description="SevenNet pretrained model keyword.",
+        description="SevenNet pretrained model, by sevenn's name.",
     )
     modal: Annotated[SevenNetModal | None, Variant] = Field(
         default=None,
-        description="SevenNet task/fidelity for multi-modal pretrained models.",
+        description=(
+            "The modal (fidelity) of a multi-modal model, which sets the "
+            "level of theory; required for those models and refused by the "
+            "others."
+        ),
     )
 
     @model_validator(mode="after")
     def validate_modal(self):
-        if self.model in _MULTI_MODAL_MODELS and self.modal is None:
-            raise ValueError(f"{self.model} requires a modal value")
-
-        if self.model == "7net-mf-ompa" and self.modal not in _MF_OMPA_MODALS:
-            raise ValueError("7net-mf-ompa modal must be 'mpa' or 'omat24'")
-
-        if self.model not in _MULTI_MODAL_MODELS and self.modal is not None:
+        modals = CHECKPOINTS[self.model].modals
+        if modals and self.modal is None:
+            raise ValueError(
+                f"{self.model} requires a modal, one of: {', '.join(modals)}"
+            )
+        if modals and self.modal not in modals:
+            raise ValueError(
+                f"{self.model} has no modal {self.modal!r}; it has: {', '.join(modals)}"
+            )
+        if not modals and self.modal is not None:
             raise ValueError(f"{self.model} does not accept a modal value")
-
         return self
